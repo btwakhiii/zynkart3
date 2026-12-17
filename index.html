@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZynkKart — Kirana & Fast Food</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: #0b1210;
+      color: #f4f8f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Splash auto-hides via CSS animation even if JS has any issue */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.28), transparent 58%), #0b1210;
+      text-align: center;
+      padding: 24px;
+      animation: splashAutoHide 0.35s ease 1.3s forwards;
+    }
+
+    @keyframes splashAutoHide {
+      to { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+
+    .emblem {
+      width: 92px;
+      height: 92px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #10b981, #047857 55%, #f59e0b 145%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 18px 38px rgba(16, 185, 129, 0.35);
+    }
+
+    .splash-name { font-size: 32px; font-weight: 800; margin: 18px 0 6px; letter-spacing: -0.03em; }
+    .splash-name span { color: #f59e0b; }
+    .splash-sub { font-size: 13px; color: #9ab0a6; }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -150%);
+      background: #fef3c7;
+      color: #111827;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 2500;
+      transition: transform 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { transform: translate(-50%, 0); }
+
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .auth-card {
+      max-width: 420px;
+      width: 100%;
+      background: #131f1b;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 22px 18px;
+    }
+
+    .brand-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .brand-sq {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #f59e0b);
+      color: #08100d; font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .auth-card h1 { margin: 0; font-size: 23px; font-weight: 800; }
+    .auth-card h1 span { color: #f59e0b; }
+    .muted { color: #9ab0a6; font-size: 12px; }
+
+    .form-stack { display: flex; flex-direction: column; gap: 11px; margin-top: 12px; }
+    .lbl { font-size: 12px; font-weight: 700; color: #9ab0a6; display: block; margin-bottom: 4px; }
+
+    .phone-box {
+      display: flex; align-items: center;
+      background: #1a2a24; border: 1.5px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+    }
+    .phone-code { padding: 11px; font-size: 13px; font-weight: 800; color: #f59e0b; border-right: 1px solid rgba(255, 255, 255, 0.1); }
+    .phone-box input { border: none !important; background: transparent !important; flex: 1; }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #1a2a24;
+      color: #f4f8f6;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #10b981; }
+
+    .btn-main {
+      width: 100%; border: none; border-radius: 12px;
+      padding: 12px 15px; font-size: 14px; font-weight: 800;
+      color: #fff; background: linear-gradient(135deg, #10b981, #059669);
+      cursor: pointer;
+    }
+    .btn-del {
+      border: 1px solid rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.16);
+      color: #f87171; border-radius: 12px; padding: 8px 12px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .app { padding-bottom: 96px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 18, 16, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .top-inner {
+      max-width: 980px; margin: 0 auto; padding: 10px 14px 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand-tap { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+    .brand-title { font-size: 16px; font-weight: 800; }
+    .brand-title span { color: #f59e0b; }
+
+    .top-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1px solid rgba(255, 255, 255, 0.1); background: #131f1b; color: #f4f8f6;
+      border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .cnt { background: #f59e0b; color: #111827; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+
+    .search-wrap { max-width: 980px; margin: 0 auto; padding: 4px 14px 8px; }
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: #131f1b; border: 1.5px solid rgba(255, 255, 255, 0.1); border-radius: 13px; padding: 8px 12px;
+    }
+    .search-box input { border: none; background: transparent; padding: 0; flex: 1; }
+
+    .cat-scroll {
+      max-width: 980px; margin: 0 auto; padding: 4px 14px 10px;
+      display: flex; gap: 8px; overflow-x: auto;
+    }
+    .cat-btn {
+      flex: 0 0 auto; border: 1px solid rgba(255, 255, 255, 0.1); background: #131f1b;
+      color: #9ab0a6; padding: 6px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .cat-btn.active { background: #10b981; color: #fff; border-color: #10b981; }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 12px 14px 0; }
+
+    .banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), #131f1b 58%, rgba(245, 158, 11, 0.16));
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; padding: 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .banner h2 { margin: 5px 0 2px; font-size: 17px; }
+
+    .live-banner {
+      margin-top: 10px; background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 18px;
+      padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+
+    .sec-h { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 10px; }
+    .sec-h h3 { margin: 0; font-size: 17px; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 680px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .p-card {
+      background: #131f1b; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px;
+      padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .p-img { position: relative; height: 112px; border-radius: 12px; overflow: hidden; background: #1a2a24; margin-bottom: 8px; }
+    .p-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .p-tag {
+      position: absolute; top: 6px; left: 6px; background: rgba(11, 18, 16, 0.85);
+      color: #f59e0b; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+    }
+    .p-name { margin: 0 0 2px; font-size: 13px; font-weight: 700; }
+    .p-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; }
+    .add-b {
+      border: 1.5px solid #10b981; background: rgba(16, 185, 129, 0.16); color: #6ee7b7;
+      border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .step { display: inline-flex; align-items: center; background: #10b981; color: #fff; border-radius: 8px; overflow: hidden; }
+    .step button { border: none; background: transparent; color: #fff; width: 25px; height: 27px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .step span { min-width: 18px; text-align: center; font-size: 12px; font-weight: 800; }
+
+    .cart-float { position: fixed; left: 0; right: 0; bottom: 14px; z-index: 45; padding: 0 14px; }
+    .cart-bar {
+      max-width: 952px; width: 100%; margin: 0 auto;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      border: none; border-radius: 15px; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 120;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 680px) { .modal { align-items: center; padding: 18px; } }
+    .sheet {
+      width: 100%; max-width: 540px; max-height: 88vh; background: #131f1b;
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 22px 22px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 680px) { .sheet { border-radius: 22px; } }
+    .sheet-sm { max-width: 420px; }
+    .s-head { padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .s-head h3 { margin: 0; font-size: 15px; }
+    .x-btn { border: none; background: #1a2a24; color: #f4f8f6; width: 30px; height: 30px; border-radius: 50%; font-weight: 700; cursor: pointer; }
+    .s-body { padding: 16px; overflow-y: auto; flex: 1; }
+    .s-foot { padding: 14px 16px 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); background: #1a2a24; }
+    .box { background: #1a2a24; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+
+    .tabs { display: flex; border-bottom: 1px solid rgba(255, 255, 255, 0.1); background: #1a2a24; }
+    .tab { flex: 1; border: none; background: transparent; color: #9ab0a6; padding: 10px 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab.active { color: #6ee7b7; background: #131f1b; border-bottom: 2px solid #10b981; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .st-val { font-size: 18px; font-weight: 800; margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <div id="splash" class="splash">
+    <div class="emblem">Z⚡</div>
+    <div class="splash-name">Zynk<span>Kart</span></div>
+    <div class="splash-sub">Kirana &amp; Fast Food in Minutes</div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <section id="authSec" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-head">
+        <div class="brand-sq">Z⚡</div>
+        <div>
+          <h1>Zynk<span>Kart</span></h1>
+          <div class="muted">Kirana Store + Hot Fast Food</div>
+        </div>
+      </div>
+      <div class="muted">Enter your mobile number and email to continue.</div>
+
+      <form id="authForm" class="form-stack">
+        <div>
+          <label class="lbl" for="inPhone">Mobile Number (+91)</label>
+          <div class="phone-box">
+            <span class="phone-code">+91</span>
+            <input id="inPhone" type="tel" inputmode="numeric" maxlength="14" placeholder="9876543210" required />
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="inEmail">Email Address</label>
+          <input id="inEmail" type="email" placeholder="name@example.com" required />
+        </div>
+        <div>
+          <label class="lbl" for="inName">Your Name</label>
+          <input id="inName" type="text" placeholder="Optional" />
+        </div>
+        <button type="submit" class="btn-main">Continue to ZynkKart</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="appSec" class="app hidden">
+    <header class="topbar">
+      <div class="top-inner">
+        <div id="secretBrand" class="brand-tap">
+          <div class="brand-sq" style="width:36px;height:36px;font-size:17px;">Z⚡</div>
+          <div>
+            <div class="brand-title">Zynk<span>Kart</span></div>
+            <div class="muted">10-15 mins delivery</div>
+          </div>
+        </div>
+
+        <div class="top-btns">
+          <button id="btnNotif" type="button" class="pill-btn">Alerts <span id="notifCnt" class="cnt">0</span></button>
+          <button id="btnOrders" type="button" class="pill-btn">Orders</button>
+          <button id="btnHelp" type="button" class="pill-btn">Support</button>
+          <button id="btnAcc" type="button" class="pill-btn"><span id="accShort">Account</span></button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <div class="search-box">
+          <span>Search</span>
+          <input id="inSearch" type="search" placeholder="Search burger, momos, atta, dal, milk..." />
+        </div>
+      </div>
+
+      <div id="catBar" class="cat-scroll"></div>
+    </header>
+
+    <div class="container">
+      <div class="banner">
+        <div>
+          <span class="muted" style="color:#f59e0b;font-weight:800;">ZYNKKART EXPRESS</span>
+          <h2>Kirana &amp; Fast Food</h2>
+          <div class="muted">Live order status, support &amp; daily essentials</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.16);color:#6ee7b7;padding:9px 12px;border-radius:12px;font-weight:800;font-size:13px;">FAST</div>
+      </div>
+
+      <div id="liveBanner" class="live-banner hidden">
+        <div>
+          <div id="liveTitle" style="font-weight:800;font-size:13px;">Active Order</div>
+          <div id="liveSub" class="muted">Tap to view status</div>
+        </div>
+        <span style="color:#f59e0b;font-weight:800;font-size:12px;">Track</span>
+      </div>
+
+      <div class="sec-h">
+        <h3 id="secTitle">All Items</h3>
+        <span id="secCount" class="muted"></span>
+      </div>
+      <div id="grid" class="grid"></div>
+    </div>
+
+    <div id="cartFloat" class="cart-float hidden">
+      <button id="btnCartOpen" type="button" class="cart-bar">
+        <div>
+          <strong id="cartBarQty">0 items</strong>
+          <div id="cartBarSub" style="font-size:11px;opacity:0.9;">Tap to view cart</div>
+        </div>
+        <div style="font-weight:800;"><span id="cartBarAmt">Rs 0</span> • Checkout</div>
+      </button>
+    </div>
+  </div>
+
+  <div id="mNotif" class="modal hidden">
+    <div class="sheet sheet-sm">
+      <div class="s-head"><h3>Notifications</h3><button id="cNotif" type="button" class="x-btn">X</button></div>
+      <div id="bNotif" class="s-body"></div>
+    </div>
+  </div>
+
+  <div id="mHelp" class="modal hidden">
+    <div class="sheet sheet-sm">
+      <div class="s-head"><h3>Customer Support</h3><button id="cHelp" type="button" class="x-btn">X</button></div>
+      <div class="s-body">
+        <div class="box">
+          <div style="font-weight:800;font-size:13px;">Need help with an order?</div>
+          <div class="muted" style="margin-top:3px;">Send your issue below and we will record it.</div>
+        </div>
+        <form id="helpForm" class="form-stack">
+          <select id="helpTopic">
+            <option value="Delivery Delay">Delivery Delay</option>
+            <option value="Missing / Damaged Item">Missing / Damaged Item</option>
+            <option value="Payment Query">Payment Query</option>
+          </select>
+          <textarea id="helpMsg" rows="3" placeholder="Describe your issue..." required></textarea>
+          <button type="submit" class="btn-main">Send Support Request</button>
+        </form>
+        <div id="helpList" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mAcc" class="modal hidden">
+    <div class="sheet sheet-sm">
+      <div class="s-head"><h3>Account</h3><button id="cAcc" type="button" class="x-btn">X</button></div>
+      <div class="s-body">
+        <div class="box">
+          <div id="accFullName" style="font-weight:800;font-size:15px;">Customer</div>
+          <div id="accFullPhone" style="color:#f59e0b;font-size:13px;margin-top:3px;">+91</div>
+          <div id="accFullEmail" class="muted" style="margin-top:2px;"></div>
+        </div>
+        <button id="btnLogout" type="button" class="btn-del" style="width:100%;">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mCart" class="modal hidden">
+    <div class="sheet">
+      <div class="s-head"><h3>Cart</h3><button id="cCart" type="button" class="x-btn">X</button></div>
+      <div id="bCart" class="s-body"></div>
+      <div id="fCart" class="s-foot">
+        <label class="lbl" for="inAddr">Delivery Address</label>
+        <textarea id="inAddr" rows="2" placeholder="House no., street, landmark..."></textarea>
+        <div style="margin-top:10px;font-size:13px;">
+          <div style="display:flex;justify-content:space-between;"><span>Items</span><span id="billSub">Rs 0</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>Delivery</span><span>Rs 15</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;font-weight:800;font-size:15px;"><span>Total</span><span id="billTot">Rs 0</span></div>
+        </div>
+        <button id="btnPlace" type="button" class="btn-main" style="margin-top:10px;">Place Order</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mOrders" class="modal hidden">
+    <div class="sheet">
+      <div class="s-head"><h3>My Orders</h3><button id="cOrders" type="button" class="x-btn">X</button></div>
+      <div id="bOrders" class="s-body"></div>
+    </div>
+  </div>
+
+  <div id="mPin" class="modal hidden">
+    <div class="sheet sheet-sm">
+      <div class="s-head"><h3>Owner PIN</h3><button id="cPin" type="button" class="x-btn">X</button></div>
+      <form id="pinForm" class="s-body form-stack">
+        <input id="inPin" type="password" inputmode="numeric" maxlength="4" placeholder="****" style="text-align:center;font-size:20px;font-weight:800;letter-spacing:0.4em;" required />
+        <button type="submit" class="btn-main">Unlock</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="mAdmin" class="modal hidden">
+    <div class="sheet">
+      <div class="s-head">
+        <h3>Owner Panel</h3>
+        <div style="display:flex;gap:6px;">
+          <button id="btnLock" type="button" class="btn-del">Lock</button>
+          <button id="cAdmin" type="button" class="x-btn">X</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button id="tOrd" type="button" class="tab active">Orders</button>
+        <button id="tAdd" type="button" class="tab">Add Item</button>
+        <button id="tProf" type="button" class="tab">Today &amp; Profit</button>
+      </div>
+      <div id="pOrd" class="s-body"></div>
+      <div id="pAdd" class="s-body hidden">
+        <form id="addForm" class="form-stack">
+          <input id="addName" type="text" placeholder="Item name" required />
+          <div class="two">
+            <input id="addPrice" type="number" min="1" placeholder="Price (Rs)" required />
+            <input id="addMrp" type="number" min="1" placeholder="MRP (Rs)" />
+          </div>
+          <div class="two">
+            <input id="addUnit" type="text" placeholder="Unit (e.g. 1 pc, 1 kg)" required />
+            <select id="addCat">
+              <option value="Fast Food">Fast Food</option>
+              <option value="Kirana & Atta/Dal">Kirana &amp; Atta/Dal</option>
+              <option value="Dairy & Bread">Dairy &amp; Bread</option>
+  
